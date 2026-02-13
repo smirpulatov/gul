@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Card</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Montserrat:wght@400;600&display=swap');
+
+        :root {
+            --soft-pink: #ffdae9;
+            --hot-pink: #ff4d6d;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #fff5f8 0%, #ffdae9 100%);
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+        }
+
+        .card-container {
+            width: 340px;
+            height: 600px;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 15px 45px rgba(255, 77, 109, 0.2);
+            position: relative;
+            overflow: hidden;
+            border: 8px solid white;
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            box-sizing: border-box;
+            background: white;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+        }
+
+        .active { transform: translateX(0); }
+        .slide-left { transform: translateX(-100%); }
+        .slide-right { transform: translateX(100%); }
+
+        h2 {
+            font-family: 'Caveat', cursive;
+            font-size: 28px;
+            color: var(--hot-pink);
+            margin-bottom: 15px;
+        }
+
+        .main-img {
+            width: 230px;
+            height: 230px;
+            object-fit: cover;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            border: 4px solid var(--soft-pink);
+        }
+
+        .album-cover {
+            width: 200px;
+            height: 200px;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            margin-bottom: 15px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            position: relative;
+            height: 60px;
+            align-items: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-yes { background-color: var(--hot-pink); color: white; }
+        .btn-no {
+            background-color: #fce4ec;
+            color: var(--hot-pink);
+            position: absolute;
+            left: 100px;
+        }
+
+        .gift-grid { display: flex; gap: 15px; margin-top: 15px; }
+        .gift { font-size: 50px; cursor: pointer; transition: 0.3s; }
+        .gift:hover { transform: scale(1.15); }
+
+        .back-btn {
+            margin-top: 20px;
+            background: #f0f0f0;
+            color: #333;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .audio-player-container {
+            background: #fff0f3;
+            padding: 10px;
+            border-radius: 30px;
+            margin-top: 10px;
+            border: 2px solid var(--soft-pink);
+        }
+
+        audio {
+            width: 240px;
+            height: 45px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card-container">
+    <div id="p1" class="page active">
+        <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueGZ3eHoxZzZ6eHoxZzZ6eHoxZzZ6eHoxZzZ6eHoxZzZ6eHoxZzZ6eCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/cLS1cfxvGOPVpf9g3y/giphy.gif" class="main-img">
+        <h2>Will you be my Valentine?</h2>
+        <div class="btn-group">
+            <button class="btn-yes" onclick="nav(2)">Yes</button>
+            <button id="no-run" class="btn-no" onclick="handleNo()">No</button>
+        </div>
+    </div>
+
+    <div id="p2" class="page slide-right">
+        <img src="https://i.ibb.co.com/VYnRWSn8/photo-5221931799984936140-x.jpg" class="main-img" onerror="this.src='https://via.placeholder.com/200?text=Photo+Error'">
+        <h2>Choose a Gift!</h2>
+        <div class="gift-grid">
+            <div class="gift" onclick="openGift('music')">🎁</div>
+            <div class="gift" onclick="openGift('flowers')">🎁</div>
+            <div class="gift" onclick="openGift('letter')">🎁</div>
+        </div>
+    </div>
+
+    <div id="p3" class="page slide-right">
+        <div id="gift-content"></div>
+        <button class="back-btn" onclick="stopMusic()">Go Back</button>
+    </div>
+</div>
+
+<script>
+    const noBtn = document.getElementById('no-run');
+    let currentAudio = null;
+
+    noBtn.addEventListener('mouseover', () => {
+        const x = Math.random() * 160 - 80;
+        const y = Math.random() * 200 - 100;
+        noBtn.style.transform = `translate(${x}px, ${y}px)`;
+    });
+
+    // Функция для обработки нажатия на No
+    function handleNo() {
+        alert("Impossible");
+        noBtn.innerText = "Impossible";
+    }
+
+    function nav(num) {
+        document.getElementById('p1').className = num === 1 ? 'page active' : 'page slide-left';
+        document.getElementById('p2').className = num === 2 ? 'page active' : (num < 2 ? 'page slide-right' : 'page slide-left');
+        document.getElementById('p3').className = num === 3 ? 'page active' : 'page slide-right';
+    }
+
+    function openGift(type) {
+        const content = document.getElementById('gift-content');
+        if(type === 'music') {
+            content.innerHTML = `
+                <img src="https://ir.ozone.ru/s3/multimedia-1-f/c1000/6967183983.jpg" class="album-cover">
+                <h3 style="font-size: 20px; margin: 5px 0; color: #ff4d6d;">Скриптонит</h3>
+                <p style="font-weight: bold; margin-bottom: 10px;">Это любовь</p>
+                
+                <div class="audio-player-container">
+                    <audio id="vibe" controls>
+                        <source src="https://cdn5.deliciousoranges.com/s2/get/music/20170830/Skriptonit_-_JEto_lyubov_47828756.mp3">
+                        Ваш браузер не поддерживает аудио.
+                    </audio>
+                </div>
+                <p style="font-size: 12px; color: #777; margin-top: 15px;"> ты всегда останешься в моем сердце как эта песня </p>
+            `;
+            
+            setTimeout(() => {
+                const audio = document.getElementById('vibe');
+                currentAudio = audio;
+                audio.play().catch(() => {
+                    console.log("Автозапуск заблокирован. Пользователь должен нажать Play.");
+                });
+            }, 500);
+
+        } else if(type === 'flowers') {
+            content.innerHTML = `
+                <div style="font-size: 80px; margin-bottom: 20px;">💐🌷🌺🍰</div>
+                <h3>Для моей прекрасной!</h3>
+                <p>Красивые цветы и сладкий тортик для тебя гулм .</p>
+            `;
+        } else {
+            content.innerHTML = `
+                <div style="font-size: 60px; margin-bottom: 10px;">💌🌹</div>
+                <h3>My Love</h3>
+                <p style="font-style: italic; color: #555;">"Гулим - моя любовь , моя половинка , мое сердце.Ты стала для меня не просто любимым человеком, а тем, с кем я хочу построить свою жизнь и будущее.С тобой я учусь быть лучше, сильнее и честнее с собой.Я благодарен Аллаху за то, что ты есть в моей жизни.И я хочу, чтобы ты знала — я люблю тебя осознанно и по-настоящему.Ты для меня все, что есть в моей жизни "</p>
+            `;
+        }
+        nav(3);
+    }
+
+    function stopMusic() {
+        const audio = document.getElementById('vibe');
+        if(audio) {
+            audio.pause();
+            audio.currentTime = 0;
+        }
+        nav(2);
+    }
+</script>
+
+</body>
+</html>
